@@ -3212,3 +3212,95 @@ body[data-draft-role="teamB"] .team-column.team-a { opacity: .72; }
   .header-team { transition:none !important; }
   .pre-draft-matchup-stage.is-resolving .pre-draft-versus { animation:none; opacity:0; }
 }
+
+/* Keep coin and pre-draft actions reachable on short landscape phone screens. */
+@media (orientation:landscape) and (max-height:700px) {
+  .pre-draft-overlay {
+    box-sizing:border-box;
+    align-items:flex-start;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:calc(env(safe-area-inset-top) + 8px) clamp(8px,2vw,16px) calc(env(safe-area-inset-bottom) + 8px);
+  }
+  .pre-draft-overlay::after { display:none; }
+  .pre-draft-modal {
+    box-sizing:border-box;
+    min-height:0;
+    max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:12px;
+  }
+  .pre-draft-modal-wide {
+    width:min(100%,980px) !important;
+    max-width:980px !important;
+  }
+  .pre-draft-title {
+    margin:0 0 4px;
+    font-size:clamp(1rem,3.4dvh,1.3rem);
+    line-height:1.15;
+    letter-spacing:.08em;
+  }
+  .pre-draft-desc {
+    margin:0 0 6px;
+    font-size:clamp(.68rem,1.8dvh,.78rem);
+    line-height:1.35;
+  }
+  .coin-flow-modal {
+    min-height:0;
+    gap:6px;
+    padding:12px;
+  }
+  .pre-draft-matchup-stage {
+    height:clamp(96px,23dvh,148px);
+    margin:0;
+    flex:0 0 auto;
+  }
+  .pre-draft-team-card {
+    box-sizing:border-box;
+    width:min(220px,31vw);
+    min-height:0;
+    gap:4px;
+    padding:8px 10px;
+  }
+  .pre-draft-team-card[data-entrant="teamA"] { transform:translate(calc(-100% - 12px),-50%); }
+  .pre-draft-team-card[data-entrant="teamB"] { transform:translate(12px,-50%); }
+  .pre-draft-team-card strong { font-size:clamp(.58rem,1.7dvh,.78rem); }
+  .pre-draft-team-card small { font-size:.56rem; letter-spacing:.1em; }
+  .pre-draft-team-logo {
+    width:clamp(46px,12dvh,66px);
+    height:clamp(46px,12dvh,66px);
+  }
+  .coin-flow-modal .coin-container {
+    width:clamp(52px,13dvh,74px);
+    height:clamp(52px,13dvh,74px);
+    margin:0 auto 4px;
+  }
+  .coin-call-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-top:4px;
+  }
+  .coin-call-panel {
+    box-sizing:border-box;
+    min-width:0;
+    padding:8px;
+  }
+  .coin-call-panel h3 { margin-bottom:3px; font-size:.68rem; }
+  .coin-call-panel p { margin-bottom:5px; font-size:.6rem; line-height:1.25; }
+  .coin-face-buttons,
+  .side-choice-actions { flex-wrap:wrap; gap:6px; }
+  .coin-face-buttons .btn,
+  .side-choice-actions .btn {
+    min-height:38px;
+    padding:7px 10px;
+    font-size:.66rem;
+  }
+  .coin-actions { margin-top:6px; }
+  .side-choice-panel { margin-top:6px; padding:8px; }
+  .side-choice-panel strong { margin-bottom:6px; font-size:.74rem; }
+  .coin-result-text { min-height:0; margin-top:2px; font-size:.68rem; line-height:1.3; }
+}
