@@ -4,6 +4,7 @@ import { bindDraftRulesForm, renderDraftRulesForm } from './draft-rules-form.js'
 import { t } from './i18n.js';
 import { api } from './api.js';
 import { p2pDraftLinks, copyDraftLink } from './draft-links.js?v=0.7.16-dashboard-polish';
+import { requestDraftLandscapeFromGesture, releaseDraftLandscape } from './draft-orientation.js?v=0.1.1-mobile-landscape';
 
 function escapeAttribute(value) {
   return String(value ?? '').replace(/[&<>\"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[char]));
@@ -388,6 +389,7 @@ export class HostSetup {
     this.config.teamBLogoUrl = String(document.getElementById('quick-team-b-logo')?.value || '').trim();
     this.config.gameNumber = Math.max(1, Number(this.config.gameNumber || 1));
     this.config.sessionId = this.config.sessionId || (crypto.randomUUID ? crypto.randomUUID() : `quick-${Date.now()}`);
+    requestDraftLandscapeFromGesture({ requestFullscreen:true });
     if (this.onStart) return this.onStart(this.config);
     this.setStartBusy(true);
     try {
@@ -409,6 +411,7 @@ export class HostSetup {
       this.liveRoomRequest = null;
       window.location.href = destination;
     } catch (error) {
+      releaseDraftLandscape();
       this.setStartBusy(false);
       window.alert(error?.message || String(error));
     }

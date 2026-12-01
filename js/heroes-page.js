@@ -1,7 +1,7 @@
 import { api, setToken } from './api.js';
 import { HEROES, ROLES, getHeroImg, getHeroImgSp, getHeroFullImg, getHeroSkillIconUrls, roleIconMarkup, heroMatchesSearch, isNikitaEasterEggSearch, getHeroDisplayImage, getHeroDisplayName, getHeroDisplayDescription, imageWithFallback } from './heroes.js?v=0.7.17-goku43';
 import { HEROES_DATA } from './heroes-data.js?v=0.7.17-goku43';
-import { getLocale, heroName, roleLabel, localizeHeroDetail, t } from './i18n.js?v=0.7.17-goku43';
+import { getLocale, heroName, roleLabel, localizeHeroDetail, t } from './i18n.js?v=0.7.18-mobile-hero-details';
 import { loadStaticBuilds, buildsForHero } from './character-builds.js';
 
 const $ = selector => document.querySelector(selector);
@@ -125,7 +125,7 @@ function cardTooltipAttributes(card) {
 }
 
 function cardTooltipLabel(card) {
-  return `${card.name}. ${cardTypeLabel(card)} card for Slot ${card.slotPool || 'unassigned'}. Hover or focus for details.`;
+  return `${card.name}. ${cardTypeLabel(card)} card for Slot ${card.slotPool || 'unassigned'}. Tap, click, or focus for details.`;
 }
 
 function findCardById(cardId) {
@@ -223,16 +223,6 @@ function hideCardTooltip({ force = false } = {}) {
 }
 
 function bindCardTooltips() {
-  document.addEventListener('pointerover', event => {
-    const trigger = event.target.closest('[data-card-tooltip]');
-    if (!trigger || trigger.contains(event.relatedTarget) || cardPreviewState.pinned) return;
-    showCardTooltip(trigger);
-  });
-  document.addEventListener('pointerout', event => {
-    const trigger = event.target.closest('[data-card-tooltip]');
-    if (!trigger || trigger.contains(event.relatedTarget) || cardPreviewState.pinned) return;
-    hideCardTooltip();
-  });
   document.addEventListener('focusin', event => {
     const trigger = event.target.closest('[data-card-tooltip]');
     if (trigger && !cardPreviewState.pinned) showCardTooltip(trigger);
@@ -545,7 +535,9 @@ function renderHeroDetail() {
   const description = getHeroDisplayDescription(hero.id, detail.description || t('detailUnavailable'), state.search, getLocale());
   const heroArt = getHeroDisplayImage(hero.id, state.search, 'full');
 
-  $('#hero-detail-panel').innerHTML = `
+  const panel = $('#hero-detail-panel');
+  panel.innerHTML = `
+    <div class="hero-detail-mobile-head"><span>HERO INFORMATION</span><button class="hero-detail-close" data-close-hero-detail type="button">${escapeHtml(t('close'))} <span aria-hidden="true">×</span></button></div>
     <section class="hero-detail-hero" style="${roleStyle(hero)}">
       <div class="hero-detail-art ${easterEgg ? 'is-nikita-easter-egg' : ''}" data-hero-id="${escapeHtml(hero.id)}" data-art-profile="${easterEgg ? '0017-nikita' : escapeHtml(hero.id)}">${imageWithFallback(heroArt, getHeroImg(hero.id), localizedName)}</div>
       <div class="hero-detail-copy">
@@ -583,16 +575,18 @@ function renderHeroDetail() {
           <div class="hero-build-cards">${renderBuildCards(activePreset)}</div></div>` : `<div class="empty-state"><p>${escapeHtml(t(state.buildLoadError ? 'buildLoadFailed' : 'noBuildGuide'))}</p></div>`}
       </section>
     </div>`;
-  $('#hero-detail-panel').querySelectorAll('[data-build-id]').forEach(button => button.addEventListener('click', () => { state.activeBuildId = Number(button.dataset.buildId); renderHeroDetail(); }));
-  $('#hero-detail-panel').querySelectorAll('[data-skill-index]').forEach(button => button.addEventListener('click', () => {
+  panel.querySelector('[data-close-hero-detail]')?.addEventListener('click', () => closeHeroDetailModal());
+  panel.querySelectorAll('[data-build-id]').forEach(button => button.addEventListener('click', () => { state.activeBuildId = Number(button.dataset.buildId); renderHeroDetail(); }));
+  panel.querySelectorAll('[data-skill-index]').forEach(button => button.addEventListener('click', () => {
     const nextIndex = Number(button.dataset.skillIndex);
     if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= skills.length || nextIndex === state.activeSkillIndex) return;
     state.activeSkillIndex = nextIndex;
     renderHeroDetail();
   }));
-  bindImageFallbacks($('#hero-detail-panel'));
-  bindHeroDetailArtFraming($('#hero-detail-panel'));
-  bindSkillIconFallbacks($('#hero-detail-panel'));
+  bindImageFallbacks(panel);
+  bindHeroDetailArtFraming(panel);
+  bindSkillIconFallbacks(panel);
+  syncHeroDetailModalState();
 }
 
 function renderPublicLibrary() {
@@ -619,6 +613,84 @@ function selectHero(heroId) {
   history.replaceState(null, '', `${url.pathname}${url.search}`);
   renderRoster();
   renderHeroDetail();
+  openHeroDetailModal();
+}
+
+function isCompactHeroView() {
+  return window.matchMedia('(max-width: 920px)').matches;
+}
+
+function syncHeroDetailModalState() {
+  const panel = $('#hero-detail-panel');
+  const browser = $('.heroes-browser');
+  const backdrop = $('#hero-detail-backdrop');
+  if (!panel || !browser || !backdrop) return;
+
+  const isOpen = isCompactHeroView() && document.body.classList.contains('hero-detail-modal-open');
+  panel.classList.toggle('is-mobile-open', isOpen);
+  browser.classList.toggle('is-mobile-detail-open', isOpen);
+  backdrop.hidden = !isOpen;
+  if (isOpen) {
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'Hero information');
+  } else {
+    panel.removeAttribute('role');
+    panel.removeAttribute('aria-modal');
+    panel.removeAttribute('aria-label');
+  }
+}
+
+function openHeroDetailModal() {
+  if (!isCompactHeroView()) return;
+  document.body.classList.add('hero-detail-modal-open');
+  syncHeroDetailModalState();
+  $('#hero-detail-panel [data-close-hero-detail]')?.focus({ preventScroll:true });
+}
+
+function closeHeroDetailModal({ restoreFocus = true } = {}) {
+  const wasOpen = document.body.classList.contains('hero-detail-modal-open');
+  document.body.classList.remove('hero-detail-modal-open');
+  syncHeroDetailModalState();
+  if (!wasOpen || !restoreFocus) return;
+  const selected = [...($('#hero-roster-list')?.querySelectorAll('[data-hero-id]') || [])]
+    .find(button => button.dataset.heroId === state.heroId);
+  selected?.focus({ preventScroll:true });
+}
+
+function bindHeroDetailModal() {
+  $('#hero-detail-backdrop')?.addEventListener('click', () => closeHeroDetailModal());
+  document.addEventListener('keydown', event => {
+    if (!document.body.classList.contains('hero-detail-modal-open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeHeroDetailModal();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const panel = $('#hero-detail-panel');
+    const focusable = [...panel.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+      .filter(item => item.getClientRects().length);
+    if (!focusable.length) {
+      event.preventDefault();
+      panel.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (!isCompactHeroView() && document.body.classList.contains('hero-detail-modal-open')) {
+      closeHeroDetailModal({ restoreFocus:false });
+    }
+  }, { passive:true });
 }
 
 async function loadPublicBuilds() {
@@ -764,7 +836,7 @@ function renderPresetBoard() {
   const targetMarkup = (card, slot, kind) => {
     const meta = targetMeta(slot, kind);
     const armed = state.builderTarget.slot === slot && state.builderTarget.kind === kind;
-    return `<div class="preset-loadout-target ${card ? 'filled' : ''} ${armed ? 'armed' : ''}" data-card-target data-target-slot="${slot}" data-target-kind="${kind}" tabindex="0" role="button" ${card ? cardTooltipAttributes(card) : ''} aria-label="${card ? escapeHtml(`${meta.label} Card ${meta.cardNumber}: ${card.name}. Hover or focus for details.`) : `Choose Card ${meta.cardNumber}`}">
+    return `<div class="preset-loadout-target ${card ? 'filled' : ''} ${armed ? 'armed' : ''}" data-card-target data-target-slot="${slot}" data-target-kind="${kind}" tabindex="0" role="button" ${card ? cardTooltipAttributes(card) : ''} aria-label="${card ? escapeHtml(`${meta.label} Card ${meta.cardNumber}: ${card.name}. Click or focus for details.`) : `Choose Card ${meta.cardNumber}`}">
       <span class="preset-loadout-target-label">${meta.label} · CARD ${meta.cardNumber}</span>
       ${card ? `<img src="${escapeHtml(card.imagePath)}" alt="${escapeHtml(card.name)}"><button type="button" data-remove-card data-remove-slot="${slot}" data-remove-kind="${kind}" aria-label="Remove ${escapeHtml(card.name)}">REMOVE</button>` : `<div class="preset-empty-card"><strong>${meta.cardNumber}</strong><small>${kind === 'start' ? 'Required starting card' : 'Optional situation card'}</small></div>`}
     </div>`;
@@ -812,7 +884,6 @@ function renderPresetBoard() {
 
   board.querySelectorAll('[data-source-card]').forEach(cardEl => {
     const showDetails = () => { state.builderInspectCardId = cardEl.dataset.sourceCard; renderPresetInspector(); };
-    cardEl.addEventListener('mouseenter', showDetails);
     cardEl.addEventListener('focus', showDetails);
     cardEl.addEventListener('dragstart', event => {
       state.builderInspectCardId = cardEl.dataset.sourceCard;
@@ -821,6 +892,7 @@ function renderPresetBoard() {
       event.dataTransfer.effectAllowed = 'copy';
     });
     cardEl.addEventListener('click', () => {
+      showDetails();
       const slot = Number(cardEl.dataset.cardSlot);
       let target = state.builderTarget.slot === slot ? state.builderTarget : null;
       if (!target) {
@@ -1095,6 +1167,7 @@ function bindAdminEvents() {
 async function bootstrap() {
   bindAdminEvents();
   bindCardTooltips();
+  bindHeroDetailModal();
   $('#hero-search').addEventListener('input', event => {
     state.search = event.target.value;
     if (isNikitaEasterEggSearch(state.search) && state.heroId !== '0017') {

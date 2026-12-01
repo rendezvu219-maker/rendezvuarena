@@ -459,9 +459,15 @@ function relativeRect(element,ancestor){let x=0,y=0,node=element;while(node&&nod
 function bindBracketPan(){
   const viewport=$('#ops-bracket-viewport');
   if(!viewport)return;
-  let active=false,startX=0,startY=0,left=0,top=0;
+  let active=false,startX=0,startY=0,left=0,top=0,touchPan=null,suppressClickUntil=0;
   viewport.addEventListener('pointerdown',event=>{
-    if(event.pointerType==='touch'||event.button!==0||event.target.closest('button,input,select,.ops-match-card'))return;
+    if(event.pointerType==='touch'){
+      const interactive=event.target.closest('button,input,select,textarea,a');
+      if(interactive&&!event.target.closest('.ops-bracket-team'))return;
+      touchPan={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop,moved:false};
+      return;
+    }
+    if(event.button!==0||event.target.closest('button,input,select,.ops-match-card'))return;
     active=true;
     viewport.setPointerCapture(event.pointerId);
     startX=event.clientX;
@@ -471,13 +477,33 @@ function bindBracketPan(){
     viewport.classList.add('is-panning');
   });
   viewport.addEventListener('pointermove',event=>{
+    if(touchPan&&event.pointerId===touchPan.pointerId){
+      const deltaX=event.clientX-touchPan.startX;
+      const deltaY=event.clientY-touchPan.startY;
+      if(!touchPan.moved&&Math.max(Math.abs(deltaX),Math.abs(deltaY))<7)return;
+      if(!touchPan.moved){touchPan.moved=true;suppressClickUntil=performance.now()+250;viewport.classList.add('is-panning');}
+      viewport.scrollLeft=touchPan.left-deltaX;
+      viewport.scrollTop=touchPan.top-deltaY;
+      event.preventDefault();
+      return;
+    }
     if(!active)return;
     viewport.scrollLeft=left-(event.clientX-startX);
     viewport.scrollTop=top-(event.clientY-startY);
   });
-  const end=()=>{active=false;viewport.classList.remove('is-panning');};
+  const end=event=>{
+    active=false;
+    if(touchPan&&event.pointerId===touchPan.pointerId)touchPan=null;
+    viewport.classList.remove('is-panning');
+  };
   viewport.addEventListener('pointerup',end);
   viewport.addEventListener('pointercancel',end);
+  viewport.addEventListener('click',event=>{
+    if(performance.now()>suppressClickUntil)return;
+    suppressClickUntil=0;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },true);
   viewport.addEventListener('wheel',event=>{
     if(event.shiftKey&&Math.abs(event.deltaY)>Math.abs(event.deltaX)){
       viewport.scrollLeft+=event.deltaY;

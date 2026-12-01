@@ -1,5 +1,5 @@
 import { FULL_HERO_DETAIL_OVERRIDES } from './i18n-hero-details.js?v=0.7.17-goku43';
-import { PAGE_UI } from './i18n-ui-pages.js?v=0.7.16-dashboard-polish';
+import { PAGE_UI } from './i18n-ui-pages.js?v=0.7.18-mobile-hero-details';
 import { LOCALIZED_HERO_NAMES } from './i18n-hero-names.js?v=0.7.17-goku43';
 import { HEROES } from './heroes.js?v=0.7.17-goku43';
 

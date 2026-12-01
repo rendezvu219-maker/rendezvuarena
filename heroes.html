@@ -10,7 +10,7 @@
 <link href="css/variables.css" rel="stylesheet"/>
 <link href="css/base.css" rel="stylesheet"/>
 <link href="css/components.css?v=0.7.16-dashboard-polish" rel="stylesheet"/>
-<link href="css/content.css?v=0.6.50-static-builds" rel="stylesheet"/>
+<link href="css/content.css?v=0.7.18-mobile-hero-details" rel="stylesheet"/>
 <link href="css/i18n.css?v=0.6.33-vi-zh-editorial-1" rel="stylesheet"/>
 </head>
 <body class="heroes-page">
@@ -43,10 +43,11 @@
 </article>
 </section>
 <section class="divine-library-section hidden" aria-hidden="true">
-<div class="section-heading"><div><span class="content-kicker" data-i18n="cardLibrary">CARD LIBRARY</span><h2 data-i18n="divineCards">DIVINE CARDS</h2><p data-i18n="libraryHelp">Hover or focus a card to view its full effect and activation conditions. Cards can be reused across presets and heroes.</p></div></div>
+<div class="section-heading"><div><span class="content-kicker" data-i18n="cardLibrary">CARD LIBRARY</span><h2 data-i18n="divineCards">DIVINE CARDS</h2><p data-i18n="libraryHelp">Tap, click, or focus a card to view its full effect and activation conditions. Cards can be reused across presets and heroes.</p></div></div>
 <div class="divine-public-library" id="divine-public-library"><div class="empty-state"><p data-i18n="cardsNotCataloged">Card names and Slot pools have not been cataloged yet.</p></div></div>
 </section>
 </main>
+<button aria-label="Close hero details" class="hero-detail-backdrop" id="hero-detail-backdrop" type="button" hidden></button>
 <div class="build-admin-backdrop hidden" id="build-admin-backdrop"></div>
 <aside aria-hidden="true" aria-label="Divine Card administration" class="build-admin-drawer hidden" data-i18n-aria-label="divineAdminAria" id="build-admin-drawer">
 <header class="build-admin-head"><div><span class="content-kicker" data-i18n="adminOnly">ADMIN ONLY</span><h2 data-i18n="divineManager">DIVINE CARD BUILD MANAGER</h2></div><button class="btn btn-ghost btn-sm" data-i18n="close" id="close-build-admin" type="button">CLOSE</button></header>
@@ -115,6 +116,6 @@
 </section>
 </div>
 </aside>
-<script src="js/heroes-page.js?v=0.7.17-goku43" type="module"></script>
+<script src="js/heroes-page.js?v=0.7.18-mobile-hero-details" type="module"></script>
 </body>
 </html>

@@ -8,8 +8,18 @@
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/static-arena.css">
+  <link rel="stylesheet" href="css/draft-orientation.css?v=0.1.0-mobile-landscape">
 </head>
-<body class="static-page">
+<body class="static-page" data-draft-orientation>
+  <section class="draft-orientation-gate" id="draft-orientation-gate" aria-labelledby="draft-orientation-title" hidden>
+    <div class="draft-orientation-card">
+      <span class="draft-orientation-mark" aria-hidden="true">↻</span>
+      <p class="draft-orientation-kicker">RENDEZVU ARENA · DRAFT ROOM</p>
+      <h1 id="draft-orientation-title">Turn your phone sideways</h1>
+      <p id="draft-orientation-message">This draft is designed for landscape. Try enabling landscape mode, or rotate your phone to continue.</p>
+      <button class="draft-orientation-button" id="draft-orientation-button" type="button">TRY LANDSCAPE MODE</button>
+    </div>
+  </section>
   <header class="static-nav">
     <a class="static-brand" href="./"><i>RV</i><span><b>RENDEZVU</b><small>DRAFT ROOM</small></span></a>
     <nav>
@@ -116,5 +126,6 @@
   </div>
   <script src="js/vendor/peerjs.min.js"></script>
   <script type="module" src="js/static-draft.js"></script>
+  <script type="module" src="js/draft-orientation.js?v=0.1.1-mobile-landscape"></script>
 </body>
 </html>

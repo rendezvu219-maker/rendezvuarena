@@ -13,8 +13,18 @@
 <link href="css/draft.css?v=0.7.2-migration-fix" rel="stylesheet"/>
 <link href="css/animations.css" rel="stylesheet"/>
 <link href="css/i18n.css?v=0.7.2-migration-fix" rel="stylesheet"/>
+<link href="css/draft-orientation.css?v=0.1.0-mobile-landscape" rel="stylesheet"/>
 </head>
-<body class="draft-room-page">
+<body class="draft-room-page" data-draft-orientation>
+<section class="draft-orientation-gate" id="draft-orientation-gate" aria-labelledby="draft-orientation-title" hidden>
+  <div class="draft-orientation-card">
+    <span class="draft-orientation-mark" aria-hidden="true">↻</span>
+    <p class="draft-orientation-kicker" data-no-i18n="true">RENDEZVU ARENA · DRAFT ROOM</p>
+    <h1 id="draft-orientation-title" data-no-i18n="true">Turn your phone sideways</h1>
+    <p id="draft-orientation-message" data-no-i18n="true">This draft is designed for landscape. Try enabling landscape mode, or rotate your phone to continue.</p>
+    <button class="draft-orientation-button" id="draft-orientation-button" type="button" data-no-i18n="true">TRY LANDSCAPE MODE</button>
+  </div>
+</section>
 <main id="app">
 <div class="draft-container" id="draft-view">
 <!-- Pre-Draft Overlay (Coin Flip & Divine Draw) -->
@@ -282,5 +292,6 @@
 <script src="/socket.io/socket.io.js" onerror="console.warn('Socket.IO not found, using P2P mode')"></script>
 <script src="js/app.js?v=0.7.17-goku43" type="module"></script>
 <script src="js/i18n.js?v=0.7.17-goku43" type="module"></script>
+<script src="js/draft-orientation.js?v=0.1.1-mobile-landscape" type="module"></script>
 </body>
 </html>

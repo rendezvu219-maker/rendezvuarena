@@ -1,0 +1,50 @@
+.draft-orientation-gate[hidden] { display:none !important; }
+.draft-orientation-gate {
+  position:fixed;
+  inset:0;
+  z-index:2147483646;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(43,72,118,.45),transparent 60%),#080c14;
+  color:#f3f6fc;
+  text-align:center;
+}
+.draft-orientation-card {
+  width:min(100%,440px);
+  padding:clamp(24px,7vw,42px);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:22px;
+  background:rgba(17,24,38,.94);
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+}
+.draft-orientation-mark {
+  display:grid;
+  place-items:center;
+  width:64px;
+  height:64px;
+  margin:0 auto 20px;
+  border:1px solid rgba(255,198,49,.55);
+  border-radius:18px;
+  color:#ffc631;
+  font-size:2.1rem;
+}
+.draft-orientation-kicker { color:#ffc631; font-size:.68rem; font-weight:900; letter-spacing:.16em; }
+.draft-orientation-card h1 { margin:12px 0; font-size:clamp(1.7rem,7vw,2.3rem); }
+.draft-orientation-card p:not(.draft-orientation-kicker) { color:#b7c2d5; line-height:1.6; }
+.draft-orientation-button {
+  min-height:48px;
+  margin-top:16px;
+  padding:0 20px;
+  border:0;
+  border-radius:12px;
+  background:#ffc631;
+  color:#18130a;
+  font-weight:900;
+  letter-spacing:.04em;
+  cursor:pointer;
+}
+.draft-orientation-button:disabled { opacity:.65; cursor:wait; }
+@media (orientation:landscape), (min-width:901px) {
+  .draft-orientation-gate { display:none !important; }
+}
