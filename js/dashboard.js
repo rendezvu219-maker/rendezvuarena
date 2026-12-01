@@ -280,7 +280,68 @@ function seedRow(team){
 }
 function refreshSeedNumbers(){let seed=1;$('#ops-seed-list')?.querySelectorAll('.ops-seed-row').forEach(row=>row.querySelector('.ops-seed-number').textContent=row.classList.contains('is-inactive')?'—':seed++);}
 function moveSeedRow(row,direction){if(!row||row.classList.contains('is-inactive'))return;const sibling=direction==='up'?row.previousElementSibling:row.nextElementSibling;if(!sibling||sibling.classList.contains('is-inactive'))return;const list=row.parentElement;if(direction==='up')list.insertBefore(row,sibling);else list.insertBefore(sibling,row);refreshSeedNumbers();}
-function bindSeedDrag(){const list=$('#ops-seed-list');let dragging=null;let armed=false;list.querySelectorAll('.ops-seed-row[draggable="true"]').forEach(row=>{const handle=row.querySelector('.ops-drag-handle');handle.addEventListener('pointerdown',()=>{armed=true;});handle.addEventListener('pointerup',()=>{armed=false;});handle.addEventListener('pointercancel',()=>{armed=false;});row.addEventListener('dragstart',event=>{if(!armed){event.preventDefault();return;}dragging=row;row.classList.add('dragging');event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',row.dataset.teamId);});row.addEventListener('dragend',()=>{row.classList.remove('dragging');dragging=null;armed=false;});row.addEventListener('dragover',event=>{event.preventDefault();if(!dragging||dragging===row||row.classList.contains('is-inactive'))return;const rect=row.getBoundingClientRect();list.insertBefore(dragging,event.clientY>rect.top+rect.height/2?row.nextSibling:row);refreshSeedNumbers();});});}
+function bindSeedDrag(){
+  const list=$('#ops-seed-list');
+  if(!list)return;
+  let dragging=null;
+  let armed=false;
+  let touchDrag=null;
+  const touchInput=window.matchMedia('(pointer:coarse)').matches;
+  const rows=[...list.querySelectorAll('.ops-seed-row')];
+  if(touchInput)rows.forEach(row=>{row.draggable=false;});
+
+  rows.filter(row=>!row.classList.contains('is-inactive')).forEach(row=>{
+    const handle=row.querySelector('.ops-drag-handle');
+    if(!handle)return;
+
+    handle.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='touch'){
+        event.preventDefault();
+        touchDrag={row,pointerId:event.pointerId,startY:event.clientY,moved:false};
+        handle.setPointerCapture(event.pointerId);
+        return;
+      }
+      armed=true;
+    });
+    handle.addEventListener('pointermove',event=>{
+      if(!touchDrag||event.pointerId!==touchDrag.pointerId)return;
+      if(!touchDrag.moved&&Math.abs(event.clientY-touchDrag.startY)<7)return;
+      touchDrag.moved=true;
+      touchDrag.row.classList.add('is-touch-dragging');
+      const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.ops-seed-row');
+      if(!target||target===touchDrag.row||target.classList.contains('is-inactive'))return;
+      const rect=target.getBoundingClientRect();
+      list.insertBefore(touchDrag.row,event.clientY>rect.top+rect.height/2?target.nextSibling:target);
+      refreshSeedNumbers();
+    });
+    const finishTouchDrag=event=>{
+      if(!touchDrag||event.pointerId!==touchDrag.pointerId)return;
+      touchDrag.row.classList.remove('is-touch-dragging');
+      touchDrag=null;
+    };
+    handle.addEventListener('pointerup',finishTouchDrag);
+    handle.addEventListener('pointercancel',finishTouchDrag);
+
+    if(!row.draggable)return;
+    handle.addEventListener('pointerup',()=>{armed=false;});
+    handle.addEventListener('pointercancel',()=>{armed=false;});
+    row.addEventListener('dragstart',event=>{
+      if(!armed){event.preventDefault();return;}
+      dragging=row;
+      row.classList.add('dragging');
+      event.dataTransfer.effectAllowed='move';
+      event.dataTransfer.setData('text/plain',row.dataset.teamId);
+    });
+    row.addEventListener('dragend',()=>{row.classList.remove('dragging');dragging=null;armed=false;});
+    row.addEventListener('dragover',event=>{
+      event.preventDefault();
+      if(!dragging||dragging===row||row.classList.contains('is-inactive'))return;
+      const rect=row.getBoundingClientRect();
+      list.insertBefore(dragging,event.clientY>rect.top+rect.height/2?row.nextSibling:row);
+      refreshSeedNumbers();
+    });
+  });
+}
 async function saveTeamsAndSeeds({reload=true}={}){const list=$('#ops-seed-list');const rows=[...list.querySelectorAll('.ops-seed-row')];const activeRows=rows.filter(row=>!row.classList.contains('is-inactive'));await api(`/api/tournaments/${state.activeId}/seeding`,{method:'PUT',body:{seeds:activeRows.map((row,index)=>({teamId:Number(row.dataset.teamId),seed:index+1,seedLocked:row.querySelector('.team-seed-lock').checked,protectedSeedGroup:row.querySelector('.team-protected-input').value.trim(),region:row.querySelector('.team-region-input').value.trim(),seedingNote:row.querySelector('.team-seeding-note').value.trim()}))}});toast(`Saved ${activeRows.length} seed positions.`);if(reload)await loadActiveTournament();}
 function closeTeamModal(){state.openTeamId=null;$('#team-modal').classList.add('hidden');$('#team-modal-body').innerHTML='';}
 async function openTeamModal(teamId){const team=state.active.teams.find(item=>item.id===teamId);if(!team)return;state.openTeamId=teamId;$('#team-modal').classList.remove('hidden');$('#team-modal-title').textContent=team.name;$('#team-modal-status').textContent=`Seed ${team.seed||'—'} · ${statusLabel(team.team_status)}`;renderTeamModal(team);}
@@ -385,7 +446,7 @@ function renderBracket(){const matches=state.active.matches;const groupMatches=m
   <div class="ops-bracket-quickbar"><span>Unfinished matches:</span>${[1,3,5].map(v=>`<button class="btn btn-ghost btn-sm apply-all-bo" data-bo="${v}">ALL BO${v}</button>`).join('')}<input id="bracket-search" placeholder="Search team" value="${escapeHtml(state.bracketSearch)}"><label class="ops-check"><input id="hide-completed" type="checkbox" ${state.hideCompleted?'checked':''}> Dim final</label><button class="btn btn-ghost btn-sm" id="zoom-out">−</button><button class="btn btn-ghost btn-sm" id="zoom-fit">FIT</button><button class="btn btn-ghost btn-sm" id="zoom-in">＋</button><button class="btn btn-ghost btn-sm" id="toggle-compact">${state.bracketCompact?'COMFORTABLE':'COMPACT'}</button><button class="btn btn-ghost btn-sm" id="bracket-fullscreen">FULLSCREEN</button></div>
   ${state.active.bracketSnapshots?.length?`<div class="ops-snapshot-row"><select id="snapshot-select">${state.active.bracketSnapshots.map(s=>`<option value="${s.id}">${escapeHtml(s.label)} · ${formatDate(s.created_at)}</option>`).join('')}</select><button class="btn btn-ghost btn-sm" id="restore-snapshot">RESTORE SNAPSHOT</button></div>`:''}</div>
   ${groupMatches.length?renderGroupStage(groupMatches,state.active.groupStandings||[],rules):''}
-  ${playoffMatches.length?`<div class="ops-panel-header ops-playoff-heading"><div><h3>Playoff Bracket</h3><div class="ops-list-meta">Connected tree view · drag the background to move around.</div></div></div><div class="ops-bracket-viewport ${state.bracketCompact?'is-compact':''}" id="ops-bracket-viewport"><div class="ops-bracket-canvas" id="ops-bracket-canvas" style="--bracket-scale:${state.bracketZoom}"><svg class="ops-bracket-lines" id="ops-bracket-lines" aria-hidden="true"></svg>${rounds.map((round,index)=>{const ms=playoffMatches.filter(m=>m.round_no===round);const power=2**index;const offset=((power-1)*slot)/2;const gap=power*slot-cardHeight;return `<section class="ops-round" style="--round-offset:${offset}px;--round-gap:${gap}px;--match-height:${cardHeight}px"><div class="ops-round-header"><div class="ops-round-title">${escapeHtml(ms[0]?.round_name||`Round ${round}`)}</div><select class="round-bo" data-round="${round}">${[1,3,5,7].map(v=>`<option value="${v}" ${ms[0]?.best_of===v?'selected':''}>BO${v}</option>`).join('')}</select></div><div class="ops-round-matches">${ms.map(matchCard).join('')}</div></section>`;}).join('')}</div></div>`:(!groupMatches.length?'<div class="ops-empty" style="height:360px">No tournament structure generated.</div>':'')}`;
+  ${playoffMatches.length?`<div class="ops-panel-header ops-playoff-heading"><div><h3>Playoff Bracket</h3><div class="ops-list-meta">Connected tree view · drag or swipe the background to move around.</div></div></div><div class="ops-bracket-viewport ${state.bracketCompact?'is-compact':''}" id="ops-bracket-viewport"><div class="ops-bracket-canvas" id="ops-bracket-canvas" style="--bracket-scale:${state.bracketZoom}"><svg class="ops-bracket-lines" id="ops-bracket-lines" aria-hidden="true"></svg>${rounds.map((round,index)=>{const ms=playoffMatches.filter(m=>m.round_no===round);const power=2**index;const offset=((power-1)*slot)/2;const gap=power*slot-cardHeight;return `<section class="ops-round" style="--round-offset:${offset}px;--round-gap:${gap}px;--match-height:${cardHeight}px"><div class="ops-round-header"><div class="ops-round-title">${escapeHtml(ms[0]?.round_name||`Round ${round}`)}</div><select class="round-bo" data-round="${round}">${[1,3,5,7].map(v=>`<option value="${v}" ${ms[0]?.best_of===v?'selected':''}>BO${v}</option>`).join('')}</select></div><div class="ops-round-matches">${ms.map(matchCard).join('')}</div></section>`;}).join('')}</div></div>`:(!groupMatches.length?'<div class="ops-empty" style="height:360px">No tournament structure generated.</div>':'')}`;
   if(isBroadcastViewer()){
     const controls=$('.ops-bracket-controls');
     controls?.querySelector('.ops-panel-header')?.replaceChildren(Object.assign(document.createElement('div'),{innerHTML:'<h3>BROADCASTER · VIEW ONLY</h3><div class="ops-list-meta">Open any match card to view the two teams and launch the read-only Broadcast overlay. Tournament controls are hidden.</div>'}));
@@ -395,7 +456,35 @@ function renderBracket(){const matches=state.active.matches;const groupMatches=m
 }
 function drawBracketConnectors(){const canvas=$('#ops-bracket-canvas'),svg=$('#ops-bracket-lines');if(!canvas||!svg)return;const width=canvas.scrollWidth,height=canvas.scrollHeight;svg.setAttribute('width',width);svg.setAttribute('height',height);svg.setAttribute('viewBox',`0 0 ${width} ${height}`);const paths=[];canvas.querySelectorAll('.ops-match-card[data-next-match-id]').forEach(source=>{const target=canvas.querySelector(`.ops-match-card[data-match-id="${source.dataset.nextMatchId}"]`);if(!target)return;const a=relativeRect(source,canvas),b=relativeRect(target,canvas);const x1=a.x+a.width,y1=a.y+a.height/2,x2=b.x,y2=b.y+b.height/2,mid=x1+Math.max(24,(x2-x1)/2);paths.push(`<path d="M ${x1} ${y1} H ${mid} V ${y2} H ${x2}"/>`);});svg.innerHTML=paths.join('');}
 function relativeRect(element,ancestor){let x=0,y=0,node=element;while(node&&node!==ancestor){x+=node.offsetLeft;y+=node.offsetTop;node=node.offsetParent;}return{x,y,width:element.offsetWidth,height:element.offsetHeight};}
-function bindBracketPan(){const viewport=$('#ops-bracket-viewport');if(!viewport)return;let active=false,startX=0,startY=0,left=0,top=0;const canPanVertically=()=>document.fullscreenElement===viewport;viewport.addEventListener('pointerdown',event=>{if(event.button!==0||event.target.closest('button,input,select,.ops-match-card'))return;active=true;viewport.setPointerCapture(event.pointerId);startX=event.clientX;startY=event.clientY;left=viewport.scrollLeft;top=viewport.scrollTop;viewport.classList.add('is-panning');});viewport.addEventListener('pointermove',event=>{if(!active)return;viewport.scrollLeft=left-(event.clientX-startX);if(canPanVertically())viewport.scrollTop=top-(event.clientY-startY);});const end=()=>{active=false;viewport.classList.remove('is-panning');};viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);viewport.addEventListener('wheel',event=>{if(event.shiftKey&&Math.abs(event.deltaY)>Math.abs(event.deltaX)){viewport.scrollLeft+=event.deltaY;event.preventDefault();}},{passive:false});}
+function bindBracketPan(){
+  const viewport=$('#ops-bracket-viewport');
+  if(!viewport)return;
+  let active=false,startX=0,startY=0,left=0,top=0;
+  viewport.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='touch'||event.button!==0||event.target.closest('button,input,select,.ops-match-card'))return;
+    active=true;
+    viewport.setPointerCapture(event.pointerId);
+    startX=event.clientX;
+    startY=event.clientY;
+    left=viewport.scrollLeft;
+    top=viewport.scrollTop;
+    viewport.classList.add('is-panning');
+  });
+  viewport.addEventListener('pointermove',event=>{
+    if(!active)return;
+    viewport.scrollLeft=left-(event.clientX-startX);
+    viewport.scrollTop=top-(event.clientY-startY);
+  });
+  const end=()=>{active=false;viewport.classList.remove('is-panning');};
+  viewport.addEventListener('pointerup',end);
+  viewport.addEventListener('pointercancel',end);
+  viewport.addEventListener('wheel',event=>{
+    if(event.shiftKey&&Math.abs(event.deltaY)>Math.abs(event.deltaX)){
+      viewport.scrollLeft+=event.deltaY;
+      event.preventDefault();
+    }
+  },{passive:false});
+}
 function fitBracket(){const viewport=$('#ops-bracket-viewport'),canvas=$('#ops-bracket-canvas');if(!viewport||!canvas)return;const current=state.bracketZoom||1;const naturalWidth=canvas.offsetWidth||canvas.scrollWidth/current;const scale=Math.max(.5,Math.min(1.25,(viewport.clientWidth-32)/naturalWidth));setBracketZoom(scale);requestAnimationFrame(drawBracketConnectors);}
 
 async function manualStandingOverride(button){const current=Number(button.dataset.rank);const rank=Number(prompt(`Override rank for this team (current #${current}):`,String(current)));if(!Number.isInteger(rank)||rank<1)return;const reason=prompt('Reason for manual standings override:');if(!reason)return;try{await api(`/api/tournaments/${state.activeId}/standings/override`,{method:'POST',body:{group:button.dataset.group,teamId:Number(button.dataset.team),rank,reason}});toast('Standing override saved with audit history.');await loadActiveTournament();}catch(error){toast(error.message,true);}}
