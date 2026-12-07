@@ -149,7 +149,7 @@
     element.setAttribute('role', 'link');
     element.setAttribute('tabindex', '0');
     element.setAttribute('title', text().homeTitle);
-    const goHome = () => { window.location.href = '/'; };
+    const goHome = () => { window.location.href = 'index.html'; };
     element.addEventListener('click', goHome);
     element.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -168,7 +168,7 @@
       if (!titleBlock || titleBlock.classList.contains('ops-top-actions') || titleBlock.classList.contains('gs-language-slot')) return;
       const anchor = document.createElement('a');
       anchor.className = 'gs-ops-home-brand';
-      anchor.href = '/';
+      anchor.href = 'index.html';
       anchor.title = text().homeTitle;
       const mark = document.createElement('span');
       mark.className = 'gs-ops-home-mark';
@@ -182,7 +182,7 @@
       if (nav.querySelector('.gs-standalone-brand')) return;
       const brand = document.createElement('a');
       brand.className = 'gs-standalone-brand';
-      brand.href = '/';
+      brand.href = 'index.html';
       brand.title = text().homeTitle;
       brand.innerHTML = '<span aria-hidden="true">RA</span><b>RENDEZVU ARENA</b>';
       nav.prepend(brand);
@@ -192,7 +192,7 @@
     if (draftTools && !draftTools.querySelector('.draft-home-brand')) {
       const home = document.createElement('a');
       home.className = 'draft-home-brand';
-      home.href = '/';
+      home.href = 'index.html';
       home.title = text().homeTitle;
       home.setAttribute('aria-label', text().homeTitle);
       home.textContent = 'RA';
