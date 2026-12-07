@@ -424,10 +424,12 @@ function renderRoster() {
   const heroes = filteredHeroes();
   list.innerHTML = heroes.length ? heroes.map(hero => {
     const localizedName = heroName(hero.id, hero.name);
+    const localizedRole = roleLabel(hero.role);
     const portrait = getHeroImgSp(hero.id);
-    return `<button class="hero-roster-item ${hero.id === state.heroId ? 'active' : ''}" type="button" data-hero-id="${hero.id}" style="${roleStyle(hero)}">
+    return `<button class="hero-roster-item ${hero.id === state.heroId ? 'active' : ''}" type="button" data-hero-id="${hero.id}" style="${roleStyle(hero)}" aria-label="${escapeHtml(localizedName)}, ${escapeHtml(localizedRole)}, hero ${escapeHtml(hero.id)}">
       <span class="hero-roster-thumb">${imageWithFallback(portrait, getHeroImg(hero.id), localizedName)}</span>
-      <span class="hero-roster-copy"><b>${escapeHtml(localizedName)}</b><span class="hero-roster-meta">${roleIconMarkup(hero.role, 'inline-role-icon')}<span>${hero.id}</span></span></span>
+      <span class="hero-roster-role" aria-hidden="true">${roleIconMarkup(hero.role, 'inline-role-icon')}<span>${escapeHtml(ROLES[hero.role]?.label || hero.role)}</span></span>
+      <span class="hero-roster-copy"><b>${escapeHtml(localizedName)}</b><span class="hero-roster-meta"><span>${escapeHtml(localizedRole)}</span><span class="hero-roster-id">#${escapeHtml(hero.id)}</span></span></span>
     </button>`;
   }).join('') : `<div class="empty-state"><p>${escapeHtml(t('noHeroesMatch'))}</p></div>`;
   list.querySelectorAll('[data-hero-id]').forEach(button => button.addEventListener('click', () => selectHero(button.dataset.heroId)));

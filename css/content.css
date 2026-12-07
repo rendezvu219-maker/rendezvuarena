@@ -731,3 +731,89 @@ body.hero-detail-modal-open { overflow:hidden; }
   }
   .hero-detail-close span { margin-left:5px; font-size:1rem; }
 }
+
+/* Portrait roster cards on compact screens; tapping a card opens its detail and build guide. */
+@media(max-width:920px) {
+  .hero-roster-panel { display:block; }
+  .hero-roster-list {
+    max-height:none;
+    overflow:visible;
+    grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
+    gap:10px;
+    padding:12px;
+  }
+  .hero-roster-item {
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-items:stretch;
+    gap:0;
+    min-height:0;
+    padding:0;
+    overflow:hidden;
+    border:1px solid var(--border-strong);
+    border-bottom:4px solid var(--role-color);
+    border-radius:10px;
+    background:var(--surface-sunken);
+  }
+  .hero-roster-item:hover,
+  .hero-roster-item.active {
+    background:color-mix(in srgb,var(--role-color) 8%,var(--surface-sunken));
+  }
+  .hero-roster-item.active { box-shadow:0 0 0 2px color-mix(in srgb,var(--role-color) 55%,transparent); }
+  .hero-roster-thumb {
+    position:relative;
+    width:100%;
+    height:auto;
+    aspect-ratio:1.24 / 1;
+    border-radius:0;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--role-color) 25%,var(--surface-raised)),var(--surface-sunken));
+  }
+  .hero-roster-thumb img { object-position:center 24%; }
+  .hero-roster-role {
+    position:absolute;
+    top:6px;
+    right:6px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    padding:3px 6px;
+    border:1px solid color-mix(in srgb,var(--role-color) 65%,white);
+    border-radius:999px;
+    background:rgba(5,9,17,.9);
+    color:#fff;
+    font-size:.55rem;
+    font-weight:900;
+    line-height:1;
+  }
+  .hero-roster-role .inline-role-icon { width:13px; height:13px; }
+  .hero-roster-copy {
+    display:grid;
+    align-content:space-between;
+    gap:4px;
+    min-height:61px;
+    padding:8px 8px 7px;
+  }
+  .hero-roster-copy b {
+    display:-webkit-box;
+    overflow:hidden;
+    white-space:normal;
+    text-overflow:clip;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    font-size:.69rem;
+    line-height:1.22;
+  }
+  .hero-roster-meta {
+    justify-content:space-between;
+    gap:4px;
+    color:var(--role-color);
+    font-size:.56rem;
+    font-weight:900;
+  }
+  .hero-roster-id { color:var(--text-muted); font-family:var(--font-mono); }
+}
+@media(max-width:640px) {
+  .hero-roster-list { grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); }
+}
