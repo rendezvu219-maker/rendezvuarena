@@ -619,7 +619,7 @@ function selectHero(heroId) {
 }
 
 function isCompactHeroView() {
-  return window.matchMedia('(max-width: 920px)').matches;
+  return window.matchMedia('(max-width: 640px)').matches;
 }
 
 function syncHeroDetailModalState() {

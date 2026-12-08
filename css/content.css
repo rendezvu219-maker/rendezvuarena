@@ -686,7 +686,7 @@ body.heroes-page {
   cursor:pointer;
 }
 body.hero-detail-modal-open { overflow:hidden; }
-@media(max-width:920px) {
+@media(max-width:640px) {
   .heroes-browser.is-mobile-detail-open { overflow:visible; }
   .hero-detail-panel { display:none; }
   .hero-detail-panel.is-mobile-open {
@@ -733,7 +733,7 @@ body.hero-detail-modal-open { overflow:hidden; }
 }
 
 /* Portrait roster cards on compact screens; tapping a card opens its detail and build guide. */
-@media(max-width:920px) {
+@media(max-width:640px) {
   .hero-roster-panel { display:block; }
   .hero-roster-list {
     max-height:none;
