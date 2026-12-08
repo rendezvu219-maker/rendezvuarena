@@ -741,7 +741,7 @@ body.hero-detail-modal-open { overflow:hidden; }
   }
   .hero-roster-item {
     display:grid;
-    grid-template-columns:36px minmax(0,1fr);
+    grid-template-columns:58px minmax(0,1fr);
     align-items:center;
     gap:8px;
     min-height:48px;
@@ -760,12 +760,12 @@ body.hero-detail-modal-open { overflow:hidden; }
   }
   .hero-roster-thumb {
     grid-row:1;
-    width:30px;
-    height:38px;
+    width:58px;
+    height:29px;
     border-radius:5px;
     background:linear-gradient(145deg,color-mix(in srgb,var(--role-color) 25%,var(--surface-raised)),var(--surface-sunken));
   }
-  .hero-roster-thumb img { object-position:center 24%; }
+  .hero-roster-thumb img { object-fit:contain; object-position:center; }
   .hero-roster-role { display:none; }
   .hero-roster-copy {
     display:grid;
