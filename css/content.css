@@ -732,6 +732,64 @@ body.hero-detail-modal-open { overflow:hidden; }
   .hero-detail-close span { margin-left:5px; font-size:1rem; }
 }
 
+/* Desktop keeps the two-pane frame and compact horizontal roster rows. */
+@media(min-width:921px) {
+  .hero-roster-list {
+    grid-template-columns:minmax(0,1fr);
+    gap:4px;
+    padding:8px;
+  }
+  .hero-roster-item {
+    display:grid;
+    grid-template-columns:36px minmax(0,1fr);
+    align-items:center;
+    gap:8px;
+    min-height:48px;
+    padding:5px 7px;
+    border:1px solid var(--border-subtle);
+    border-radius:6px;
+    background:var(--surface-sunken);
+  }
+  .hero-roster-item:hover {
+    border-color:var(--border-strong);
+    background:var(--surface-base);
+  }
+  .hero-roster-item.active {
+    border-color:var(--role-color);
+    background:color-mix(in srgb,var(--role-color) 8%,var(--surface-base));
+  }
+  .hero-roster-thumb {
+    grid-row:1;
+    width:30px;
+    height:38px;
+    border-radius:5px;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--role-color) 25%,var(--surface-raised)),var(--surface-sunken));
+  }
+  .hero-roster-thumb img { object-position:center 24%; }
+  .hero-roster-role { display:none; }
+  .hero-roster-copy {
+    display:grid;
+    min-width:0;
+    gap:3px;
+    padding:0;
+  }
+  .hero-roster-copy b {
+    display:block;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    font-size:.73rem;
+  }
+  .hero-roster-meta {
+    gap:8px;
+    color:var(--text-muted);
+    font-size:.58rem;
+    font-weight:900;
+  }
+  .hero-roster-meta > span:first-child { color:var(--role-color); }
+  .hero-roster-id { color:var(--text-muted); font-family:var(--font-mono); font-weight:700; }
+}
+
 /* Portrait roster cards on compact screens; tapping a card opens its detail and build guide. */
 @media(max-width:640px) {
   .hero-roster-panel { display:block; }
